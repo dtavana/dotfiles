@@ -1,0 +1,14 @@
+README.md
+.jj
+.jj/**
+{{- if eq .chezmoi.os "linux" }}
+.gemini/config/sidecars/sync-haki/**
+sync-haki.ps1
+run_onchange_after_sync-haki.ps1
+{{- else if eq .chezmoi.os "darwin" }}
+sync-haki.ps1
+run_onchange_after_sync-haki.ps1
+{{- else if eq .chezmoi.os "windows" }}
+sync-haki.sh
+run_onchange_after_sync-haki.sh
+{{- end }}
