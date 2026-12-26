@@ -1,0 +1,15 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=America/New_York */30 * * * *",
+    {{- if eq .chezmoi.os "windows" }}
+    "python",
+    {{- else }}
+    "python3",
+    {{- end }}
+    {{ joinPath .chezmoi.homeDir "Projects" "haki" "scripts" "sync.py" | toJson }}
+  ],
+  "restart_policy": "always",
+  "display_name": "Sync Haki & Plugins",
+  "description": "Every 30 minutes, safely fast-forwards haki and external-plugins.json repos when working trees are clean."
+}

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# haki_dir: {{ .haki_dir }}
+HAKI_PATH="{{ .haki_dir }}"
+HAKI_PATH="${HAKI_PATH/#\~/$HOME}"
+HAKI_REPO="https://github.com/dtavana/haki.git"
+
+if [[ ! -d "${HAKI_PATH}" ]]; then
+  mkdir -p "$(dirname "${HAKI_PATH}")"
+  if command -v jj >/dev/null 2>&1; then
+    if ! jj git clone "${HAKI_REPO}" "${HAKI_PATH}"; then
+      echo "Note: could not clone ${HAKI_REPO} (private repo). Run: gh auth login && gh auth setup-git && jj git clone ${HAKI_REPO} ${HAKI_PATH}" >&2
+      exit 0
+    fi
+  elif command -v git >/dev/null 2>&1; then
+    if ! git clone "${HAKI_REPO}" "${HAKI_PATH}"; then
+      echo "Note: could not clone ${HAKI_REPO} (private repo). Run: gh auth login && gh auth setup-git && git clone ${HAKI_REPO} ${HAKI_PATH}" >&2
+      exit 0
+    fi
+  else
+    echo "Warning: neither jj nor git found; cannot clone ${HAKI_REPO}." >&2
+    exit 0
+  fi
+fi
+
+if [[ -f "${HAKI_PATH}/scripts/sync.py" ]]; then
+  python3 "${HAKI_PATH}/scripts/sync.py" --best-effort
+fi

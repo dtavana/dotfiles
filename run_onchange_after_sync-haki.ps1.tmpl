@@ -1,0 +1,33 @@
+# haki_dir: {{ .haki_dir }}
+$ErrorActionPreference = "Continue"
+$hakiRel = "{{ .haki_dir }}"
+$hakiPath = $hakiRel -replace '^~', $env:USERPROFILE
+$hakiRepo = "https://github.com/dtavana/haki.git"
+
+if (-not (Test-Path $hakiPath)) {
+    $parent = Split-Path -Parent $hakiPath
+    if (-not (Test-Path $parent)) {
+        New-Item -ItemType Directory -Force -Path $parent | Out-Null
+    }
+    if (Get-Command jj -ErrorAction SilentlyContinue) {
+        jj git clone $hakiRepo $hakiPath
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Could not clone $hakiRepo (private repo). Run: gh auth login; gh auth setup-git; jj git clone $hakiRepo $hakiPath"
+            exit 0
+        }
+    } elseif (Get-Command git -ErrorAction SilentlyContinue) {
+        git clone $hakiRepo $hakiPath
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Could not clone $hakiRepo (private repo). Run: gh auth login; gh auth setup-git; git clone $hakiRepo $hakiPath"
+            exit 0
+        }
+    } else {
+        Write-Warning "Neither jj nor git found; cannot clone $hakiRepo."
+        exit 0
+    }
+}
+
+$syncScript = Join-Path $hakiPath "scripts\sync.py"
+if (Test-Path $syncScript) {
+    python $syncScript --best-effort
+}
